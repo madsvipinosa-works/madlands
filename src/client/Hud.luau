@@ -1,9 +1,14 @@
 -- The profile panel in the top right corner: a round avatar with the level, the name, health, XP and gold.
 -- Display only: it reads the Humanoid and the attributes the server sets on the player (PlayerData.Sync).
+local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterGui = game:GetService("StarterGui")
 local TweenService = game:GetService("TweenService")
 
+local Config = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config")
+local Weapons = require(Config:WaitForChild("Weapons"))
+local Skills = require(Config:WaitForChild("Skills"))
 local Effects = require(script.Parent.Effects)
 local player = Players.LocalPlayer
 
@@ -164,6 +169,66 @@ end
 
 -- the popups -------------------------------------------------------------------------------------------------
 local lastLevel, lastXp = nil, nil
+local lastWeapon, lastMasteryLevel, lastSkills = nil, nil, nil
+
+local function decodeSkills()
+	local raw = player:GetAttribute("Skills")
+	if not raw or raw == "" then
+		return {}
+	end
+	local ok, decoded = pcall(HttpService.JSONDecode, HttpService, raw)
+	return if ok and type(decoded) == "table" then decoded else {}
+end
+
+local function masteryBanner(weaponName, level, unlockedNames)
+	local holder = Instance.new("Frame")
+	holder.BackgroundTransparency = 1
+	holder.AnchorPoint = Vector2.new(0.5, 0.5)
+	holder.Position = UDim2.fromScale(0.5, 0.39)
+	holder.Size = UDim2.fromOffset(480, 76)
+	holder.Parent = gui
+
+	local title = Instance.new("TextLabel")
+	title.BackgroundTransparency = 1
+	title.Font = Enum.Font.GothamBlack
+	title.TextSize = 28
+	title.TextColor3 = Color3.fromRGB(130, 220, 255)
+	title.Text = string.upper(weaponName) .. " MASTERY  LV " .. level
+	title.Size = UDim2.new(1, 0, 0, 36)
+	title.Parent = holder
+	local titleStroke = Instance.new("UIStroke", title)
+	titleStroke.Color = Color3.fromRGB(10, 35, 60)
+	titleStroke.Thickness = 2.5
+
+	local sub, subStroke
+	if #unlockedNames > 0 then
+		sub = Instance.new("TextLabel")
+		sub.BackgroundTransparency = 1
+		sub.Font = Enum.Font.GothamBold
+		sub.TextSize = 20
+		sub.TextColor3 = Color3.fromRGB(255, 235, 130)
+		sub.Text = "Unlocked: " .. table.concat(unlockedNames, ", ")
+		sub.Position = UDim2.fromOffset(0, 36)
+		sub.Size = UDim2.new(1, 0, 0, 28)
+		sub.Parent = holder
+		subStroke = Instance.new("UIStroke", sub)
+		subStroke.Color = Color3.fromRGB(45, 30, 0)
+		subStroke.Thickness = 2
+	end
+
+	local scale = Instance.new("UIScale", holder)
+	scale.Scale = 0.5
+	TweenService:Create(scale, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	local fade = TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 1.8)
+	TweenService:Create(holder, fade, { Position = UDim2.fromScale(0.5, 0.35) }):Play()
+	TweenService:Create(title, fade, { TextTransparency = 1 }):Play()
+	TweenService:Create(titleStroke, fade, { Transparency = 1 }):Play()
+	if sub and subStroke then
+		TweenService:Create(sub, fade, { TextTransparency = 1 }):Play()
+		TweenService:Create(subStroke, fade, { Transparency = 1 }):Play()
+	end
+	task.delay(2.8, holder.Destroy, holder)
+end
 
 local function popText(message, color)
 	local pop = text(panel, 16, UDim2.new(1, -150, 1, 4), UDim2.fromOffset(140, 20), Enum.TextXAlignment.Right, color)
@@ -227,6 +292,21 @@ local function refresh()
 		popText("+" .. (xp - lastXp) .. " XP", Color3.fromRGB(240, 205, 110))
 	end
 	lastLevel, lastXp = level, xp
+
+	local weaponId = player:GetAttribute("Weapon") or ""
+	local masteryLevel = player:GetAttribute("MasteryLevel") or 0
+	local skills = decodeSkills()
+	if weaponId ~= "" and weaponId == lastWeapon and lastMasteryLevel and masteryLevel > lastMasteryLevel then
+		local weapon = Weapons[weaponId]
+		local unlockedNames = {}
+		for _, id in (weapon and weapon.Skills or {}) do
+			if skills[id] and not (lastSkills and lastSkills[id]) then
+				table.insert(unlockedNames, Skills[id] and Skills[id].Name or id)
+			end
+		end
+		masteryBanner(weapon and weapon.Name or weaponId, masteryLevel, unlockedNames)
+	end
+	lastWeapon, lastMasteryLevel, lastSkills = weaponId, masteryLevel, skills
 end
 
 player.AttributeChanged:Connect(refresh)

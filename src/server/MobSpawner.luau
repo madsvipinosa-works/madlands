@@ -172,8 +172,12 @@ local function reward(def, model)
 	local gold = rng:NextInteger(def.GoldMin, def.GoldMax)
 	PlayerData.AddGold(player, gold)
 	local levels = PlayerData.AddXp(player, def.Xp)
+	local masteryXp = def.MasteryXp or def.Xp
+	local masteryLevels, unlocked = PlayerData.AddMasteryXp(player, masteryXp)
 	Quests.MobKilled(player, model.Name)
-	print(`[Mob] {player.Name} killed {model.Name}: +{gold} gold, +{def.Xp} XP (Gold {data.Gold}, Level {data.Level}, XP {data.Xp}){levels > 0 and " LEVEL UP" or ""}`)
+	local masteryNote = if masteryLevels > 0 then ` | {data.Weapon} Mastery UP` else ""
+	local unlockNote = if #unlocked > 0 then ` (Unlocked: {table.concat(unlocked, ", ")})` else ""
+	print(`[Mob] {player.Name} killed {model.Name}: +{gold} gold, +{def.Xp} XP, +{masteryXp} Mastery (Gold {data.Gold}, Level {data.Level}, XP {data.Xp}){levels > 0 and " LEVEL UP" or ""}{masteryNote}{unlockNote}`)
 end
 
 local function spawnMob(name, def, position)

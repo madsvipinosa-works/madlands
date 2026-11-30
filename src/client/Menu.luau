@@ -12,6 +12,7 @@ local Config = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config")
 local Weapons = require(Config:WaitForChild("Weapons"))
 local Aim = require(script.Parent.Aim)
 local Skills = require(Config:WaitForChild("Skills"))
+local Mastery = require(Config:WaitForChild("Mastery"))
 local Items = require(Config:WaitForChild("Items"))
 local player = Players.LocalPlayer
 
@@ -331,7 +332,7 @@ local itemsGrid, skillsGrid = newGrid(pages.Items), newGrid(pages.Skills)
 local statList = Instance.new("UIListLayout", pages.Stats)
 statList.Padding = UDim.new(0, 6)
 local statValues = {}
-for index, name in { "Level", "Experience", "Gold", "Bank gold", "Weapon", "Damage", "Reach", "Swing speed" } do
+for index, name in { "Level", "Experience", "Gold", "Bank gold", "Weapon", "Mastery", "Damage", "Reach", "Swing speed" } do
 	local row = Instance.new("Frame")
 	row.Size = UDim2.new(1, 0, 0, 34)
 	row.BackgroundColor3 = SLOT
@@ -472,6 +473,15 @@ local function refresh()
 	statValues.Gold.Text = tostring(player:GetAttribute("Gold") or 0)
 	statValues["Bank gold"].Text = tostring(player:GetAttribute("BankGold") or 0)
 	statValues.Weapon.Text = weapon and weapon.Name or "None"
+	local mLevel = player:GetAttribute("MasteryLevel") or 0
+	local mXp, mNeeded = player:GetAttribute("MasteryXp") or 0, player:GetAttribute("MasteryXpNeeded") or 0
+	if not weapon then
+		statValues.Mastery.Text = "-"
+	elseif mNeeded > 0 then
+		statValues.Mastery.Text = string.format("Lv %d  (%d / %d)", mLevel, mXp, mNeeded)
+	else
+		statValues.Mastery.Text = string.format("Lv %d  (MAX)", mLevel)
+	end
 	statValues.Damage.Text = if weapon then tostring(weapon.Damage) else "-"
 	statValues.Reach.Text = if weapon then weapon.Range .. " studs" else "-"
 	statValues["Swing speed"].Text = if weapon then string.format("%.1f / sec", 1 / weapon.Cooldown) else "-"
@@ -553,7 +563,8 @@ local function refresh()
 			local locked = not Aim.HasSkill(id)
 			local tip = skillTooltip(index, id, skill)
 			if locked then
-				tip.Subtitle = "Locked  -  not obtained yet"
+				local required = Mastery.SkillUnlockLevels[index]
+				tip.Subtitle = if required then "Locked  -  Mastery Lv " .. required else "Locked  -  not obtained yet"
 				tip.Color = Color3.fromRGB(170, 170, 180)
 			end
 			local button = card(skillsGrid, {

@@ -7,6 +7,7 @@ local UserInputService = game:GetService("UserInputService")
 local Config = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config")
 local Weapons = require(Config:WaitForChild("Weapons"))
 local Skills = require(Config:WaitForChild("Skills"))
+local Mastery = require(Config:WaitForChild("Mastery"))
 local Animations = require(script.Parent.Animations)
 local Effects = require(script.Parent.Effects)
 local Aim = require(script.Parent.Aim)
@@ -68,7 +69,9 @@ local function addSlot(i, skillId)
 
 	local number = label(frame, tostring(i), 18, UDim2.fromOffset(6, 2), Vector2.new(0, 0), 3)
 	number.TextXAlignment = Enum.TextXAlignment.Left
-	local name = label(frame, if locked then "Locked" else Skills[skillId].Name, 12, UDim2.fromScale(0, 1), Vector2.new(0, 1), 3)
+	local required = Mastery.SkillUnlockLevels[i]
+	local lockedText = if required then "Lv " .. required else "Locked"
+	local name = label(frame, if locked then lockedText else Skills[skillId].Name, 12, UDim2.fromScale(0, 1), Vector2.new(0, 1), 3)
 	if locked then
 		number.TextColor3, name.TextColor3 = Color3.fromRGB(120, 120, 130), Color3.fromRGB(140, 140, 150)
 		label(frame, "🔒", 22, UDim2.fromScale(0, 0.48), Vector2.new(0, 0.5), 3)

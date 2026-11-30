@@ -8,6 +8,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local TeleportService = game:GetService("TeleportService")
 local TweenService = game:GetService("TweenService")
 
+local Places = require(ReplicatedStorage.Shared.Config.Places)
 local Zones = require(ReplicatedStorage.Shared.Config.Zones)
 local zone = Zones.OutsideZone1
 local config = zone.Gate
@@ -203,13 +204,16 @@ local function enter(player)
 	end
 	entering[player] = true
 	setOpen(true) -- the gate opens as the screen goes dark
-	local placeId = config.DestinationPlaceId
-	enterRemote:FireClient(player, config.Name, placeId > 0)
+	local placeId = if config.DestinationPlaceId > 0 then config.DestinationPlaceId else (Places.PlaceIds.StarterTown or 0)
+	local connected = placeId > 0 and placeId ~= game.PlaceId
+	enterRemote:FireClient(player, config.Name, connected)
 	task.wait(config.FadeSeconds) -- the screen is black now
 	local teleported = false
-	if placeId > 0 then
+	if connected then
+		local options = Instance.new("TeleportOptions")
+		options:SetTeleportData({ FromZone = "OutsideZone1" })
 		teleported = pcall(function()
-			TeleportService:TeleportAsync(placeId, { player })
+			TeleportService:TeleportAsync(placeId, { player }, options)
 		end)
 	end
 	if not teleported then
