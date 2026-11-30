@@ -102,19 +102,19 @@ return {
 	Volley = {
 		Weapon = "Bow",
 		Name = "Volley",
-		Description = "Loose five arrows at once in a wide fan.",
+		Description = "Loose three arrows at once in a narrow fan.",
 		Type = "Shot",
 		Animation = "BowShot",
 		AnimationSpeed = 1,
 		Delay = 0.24,
-		Count = 5, -- arrows
-		Spread = 40, -- degrees from the first to the last
-		Damage = 16, -- per arrow
+		Count = 3, -- arrows
+		Spread = 20, -- degrees from the first to the last
+		Damage = 12, -- per arrow; all three can hit one mob up close
 		Speed = 130,
 		Range = 45,
 		Width = 2.5,
-		Look = "Arrow",
-		Cooldown = 7,
+		Look = "VolleyArrow", -- Config/Projectiles
+		Cooldown = 5,
 		Sounds = { { Cue = "BowShot", At = 0 }, { Cue = "BowPower", At = 0.24 } },
 	},
 	RetreatShot = {

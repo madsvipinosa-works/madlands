@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local Defs = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("SwingAnimations"))
+local Projectiles = require(script.Parent.Projectiles)
 local player = Players.LocalPlayer
 local ZERO = Vector3.zero
 
@@ -20,6 +21,7 @@ local STEP = 0.025
 local PART_OF = {
 	Root = "LowerTorso",
 	Waist = "UpperTorso",
+	Neck = "Head",
 	LeftShoulder = "LeftUpperArm",
 	RightShoulder = "RightUpperArm",
 	LeftElbow = "LeftLowerArm",
@@ -45,7 +47,7 @@ local TREE = node(
 	"HumanoidRootPart",
 	node(
 		"LowerTorso",
-		node("UpperTorso", node("LeftUpperArm", node("LeftLowerArm")), node("RightUpperArm", node("RightLowerArm"))),
+		node("UpperTorso", node("Head"), node("LeftUpperArm", node("LeftLowerArm")), node("RightUpperArm", node("RightLowerArm"))),
 		node("LeftUpperLeg", node("LeftLowerLeg")),
 		node("RightUpperLeg", node("RightLowerLeg"))
 	)
@@ -109,7 +111,7 @@ local tracks = {} -- [key] = { animator, track }; reloaded after a respawn
 
 local Animations = {}
 
-function Animations.Play(name, speed)
+function Animations.Play(name, speed, arrowLook) -- arrowLook: the arrow to show on the bow, if not the move's own
 	local def = Defs[name]
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
@@ -133,6 +135,9 @@ function Animations.Play(name, speed)
 	end
 	entry.track:Play(0.05)
 	entry.track:AdjustSpeed(speed or 1)
+	if def.Draw then
+		Projectiles.Draw(character, def.Draw, speed or 1, arrowLook)
+	end
 end
 
 return Animations

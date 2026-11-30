@@ -70,8 +70,8 @@ return {
 		SwingCombo = { "BowShot" },
 		ComboResetSeconds = 1,
 		Projectile = { Speed = 130, Range = 60, Width = 2.5, Look = "Arrow" },
-		Skills = { "PowerShot", "Volley", "RetreatShot", "ArrowRain" },
-		StarterSkill = "PowerShot", -- the only one open at the start; the others are locked until the player obtains them
+		Skills = { "Volley", "PowerShot", "RetreatShot", "ArrowRain" },
+		StarterSkill = "Volley", -- the only one open at the start; the others are locked until the player obtains them
 		Visual = {
 			Model = "BasicBow",
 			Length = 4.2,

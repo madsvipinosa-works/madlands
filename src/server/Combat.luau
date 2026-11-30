@@ -38,14 +38,16 @@ else
 	warn(`[Combat] ServerStorage.Models.{EffectStyle.Wave.Model} not found: Wave Slash will have no visual`)
 end
 
--- The Fireball's meshes too (assets/models/Fireball.rbxm), for shared/FireballVFX.
-local fireModel = ServerStorage:FindFirstChild("Models") and ServerStorage.Models:FindFirstChild("Fireball")
-if fireModel then
-	local copy = fireModel:Clone()
-	copy.Name = "FireballMeshes"
-	copy.Parent = ReplicatedStorage
-else
-	warn("[Combat] ServerStorage.Models.Fireball not found: the Fireball will be drawn without its meshes")
+-- The Fireball's and the Volley's meshes too (assets/models), for shared/FireballVFX and client/Projectiles.
+for name, copyName in { Fireball = "FireballMeshes", Volley = "VolleyMeshes" } do
+	local model = ServerStorage:FindFirstChild("Models") and ServerStorage.Models:FindFirstChild(name)
+	if model then
+		local copy = model:Clone()
+		copy.Name = copyName
+		copy.Parent = ReplicatedStorage
+	else
+		warn(`[Combat] ServerStorage.Models.{name} not found: it will be drawn without its meshes`)
+	end
 end
 
 -- A dashing player passes through mobs ("Mobs" is set on each mob's body in MobSpawner).

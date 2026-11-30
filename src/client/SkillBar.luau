@@ -109,7 +109,7 @@ skillUsedRemote.OnClientEvent:Connect(function(slot, cooldown)
 		s.endTime = os.clock() + cooldown
 		s.duration = cooldown
 		local skill = Skills[skillIds[slot]]
-		Animations.Play(skill.Animation, skill.AnimationSpeed)
+		Animations.Play(skill.Animation, skill.AnimationSpeed, skill.Look)
 		Effects.SkillStarted(skill)
 	end
 end)
