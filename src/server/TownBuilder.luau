@@ -76,10 +76,13 @@ local function buildGround()
 	-- Paved stone ground across the entire town interior (no grass inside the walls except the park pocket).
 	terrain:FillCylinder(CFrame.new(0, -Town.Depth / 2, 0), Town.Depth, Town.Radius - 2, Enum.Material.Slate)
 
-	-- Cobblestone boulevards, inner ring road, Central Plaza, and Market Square.
+	-- Cobblestone boulevards, side streets, Central Plaza, and Market Square.
+	local pCenter = Town.PlazaCenter or Vector3.zero
 	terrain:FillBlock(CFrame.new(0, -2, 0), Vector3.new(Town.MainStreetWidth, 4, (Town.Radius + 8) * 2), Enum.Material.Cobblestone)
-	terrain:FillBlock(CFrame.new(0, -2, 0), Vector3.new(280, 4, Town.CrossStreetWidth), Enum.Material.Cobblestone)
-	terrain:FillCylinder(CFrame.new(0, -2, 0), 4, Town.PlazaRadius, Enum.Material.Cobblestone)
+	for _, street in Town.SideStreets or {} do
+		terrain:FillBlock(CFrame.new(street.Center), street.Size, Enum.Material.Cobblestone)
+	end
+	terrain:FillCylinder(CFrame.new(pCenter.X, -2, pCenter.Z), 4, Town.PlazaRadius, Enum.Material.Cobblestone)
 	local mkt = Town.MarketSquare
 	terrain:FillBlock(CFrame.new(mkt.Center.X, -2, mkt.Center.Z), mkt.Size, Enum.Material.Cobblestone)
 
@@ -326,107 +329,121 @@ local function buildPlaza()
 	plaza.Name = "CentralPlaza"
 	plaza.Parent = folder
 
+	local pc = Town.PlazaCenter or Vector3.zero
 	local stone = Color3.fromRGB(142, 138, 132)
 	local trim = Color3.fromRGB(168, 164, 156)
 	local water = Color3.fromRGB(76, 178, 212)
 
-	-- Grand tiered stone fountain at origin (0, 0, 0).
-	local base = part(plaza, "FountainBase", CFrame.new(0, 1.4, 0) * CFrame.Angles(0, 0, math.pi / 2), Vector3.new(2.8, 24, 24), stone, Enum.Material.Slate)
-	base.Shape = Enum.PartType.Cylinder
-	local pool = part(plaza, "FountainWater", CFrame.new(0, 2.5, 0) * CFrame.Angles(0, 0, math.pi / 2), Vector3.new(1.0, 20.5, 20.5), water, Enum.Material.Glass, false)
-	pool.Shape = Enum.PartType.Cylinder
-	pool.Transparency = 0.25
-	local pillar = part(plaza, "FountainPillar", CFrame.new(0, 6.5, 0) * CFrame.Angles(0, 0, math.pi / 2), Vector3.new(11, 4, 4), trim, Enum.Material.Slate)
-	pillar.Shape = Enum.PartType.Cylinder
-	local bowl = part(plaza, "FountainBowl", CFrame.new(0, 10.6, 0) * CFrame.Angles(0, 0, math.pi / 2), Vector3.new(1.5, 9.6, 9.6), trim, Enum.Material.Slate)
-	bowl.Shape = Enum.PartType.Cylinder
-	local spout = part(plaza, "FountainSpout", CFrame.new(0, 12.8, 0), Vector3.new(1.8, 2.8, 1.8), trim, Enum.Material.Slate)
+	-- High-poly sculpted Plaza Fountain from ServerStorage.TownModels (with primitive fallback if missing).
+	local townModels = ServerStorage:FindFirstChild("TownModels")
+	local fountainTemplate = townModels and townModels:FindFirstChild(Town.FountainModel or "PlazaFountainHighPoly")
+	if fountainTemplate then
+		local copy = fountainTemplate:Clone()
+		copy.Name = "PlazaFountain"
+		copy:PivotTo(CFrame.new(pc + Vector3.new(0, 0.5, 0)))
+		for _, p in copy:GetDescendants() do
+			if p:IsA("BasePart") then
+				p.Anchored = true
+			end
+		end
+		copy.Parent = plaza
+	else
+		local base = part(plaza, "FountainBase", CFrame.new(pc + Vector3.new(0, 1.4, 0)) * CFrame.Angles(0, 0, math.pi / 2), Vector3.new(2.8, 24, 24), stone, Enum.Material.Slate)
+		base.Shape = Enum.PartType.Cylinder
+		local pool = part(plaza, "FountainWater", CFrame.new(pc + Vector3.new(0, 2.5, 0)) * CFrame.Angles(0, 0, math.pi / 2), Vector3.new(1.0, 20.5, 20.5), water, Enum.Material.Glass, false)
+		pool.Shape = Enum.PartType.Cylinder
+		pool.Transparency = 0.25
+		local pillar = part(plaza, "FountainPillar", CFrame.new(pc + Vector3.new(0, 6.5, 0)) * CFrame.Angles(0, 0, math.pi / 2), Vector3.new(11, 4, 4), trim, Enum.Material.Slate)
+		pillar.Shape = Enum.PartType.Cylinder
+		local bowl = part(plaza, "FountainBowl", CFrame.new(pc + Vector3.new(0, 10.6, 0)) * CFrame.Angles(0, 0, math.pi / 2), Vector3.new(1.5, 9.6, 9.6), trim, Enum.Material.Slate)
+		bowl.Shape = Enum.PartType.Cylinder
+		local spout = part(plaza, "FountainSpout", CFrame.new(pc + Vector3.new(0, 12.8, 0)), Vector3.new(1.8, 2.8, 1.8), trim, Enum.Material.Slate)
 
-	local emitter = Instance.new("ParticleEmitter")
-	emitter.Color = ColorSequence.new(Color3.fromRGB(190, 235, 255))
-	emitter.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.7), NumberSequenceKeypoint.new(1, 1.5) })
-	emitter.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.25), NumberSequenceKeypoint.new(1, 1) })
-	emitter.Lifetime = NumberRange.new(0.9, 1.4)
-	emitter.Rate = 30
-	emitter.Speed = NumberRange.new(8, 12)
-	emitter.SpreadAngle = Vector2.new(40, 40)
-	emitter.Acceleration = Vector3.new(0, -24, 0)
-	emitter.Parent = spout
+		local emitter = Instance.new("ParticleEmitter")
+		emitter.Color = ColorSequence.new(Color3.fromRGB(190, 235, 255))
+		emitter.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.7), NumberSequenceKeypoint.new(1, 1.5) })
+		emitter.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.25), NumberSequenceKeypoint.new(1, 1) })
+		emitter.Lifetime = NumberRange.new(0.9, 1.4)
+		emitter.Rate = 30
+		emitter.Speed = NumberRange.new(8, 12)
+		emitter.SpreadAngle = Vector2.new(40, 40)
+		emitter.Acceleration = Vector3.new(0, -24, 0)
+		emitter.Parent = spout
+	end
 
-	-- Six wooden benches around the fountain.
+	-- Six benches around the fountain (high-poly sittable TownBenchHighPoly from ServerStorage.TownModels, with fallback).
+	local benchTemplate = townModels and townModels:FindFirstChild(Town.BenchModel or "TownBenchHighPoly")
 	local wood = Color3.fromRGB(116, 78, 48)
 	local iron = Color3.fromRGB(58, 60, 66)
+	local function placeBench(parent, cf)
+		if benchTemplate then
+			local b = benchTemplate:Clone()
+			b.Name = "TownBench"
+			b:PivotTo(cf * CFrame.new(0, 0.5, 0))
+			for _, p in b:GetDescendants() do
+				if p:IsA("BasePart") then
+					p.Anchored = true
+				end
+			end
+			b.Parent = parent
+		else
+			part(parent, "BenchSeat", cf * CFrame.new(0, 1.6, 0), Vector3.new(8, 0.5, 2.2), wood, Enum.Material.Wood)
+			part(parent, "BenchBack", cf * CFrame.new(0, 2.7, 1.0), Vector3.new(8, 1.4, 0.4), wood, Enum.Material.Wood)
+			part(parent, "BenchLegL", cf * CFrame.new(-3.2, 0.8, 0), Vector3.new(0.4, 1.6, 1.8), iron, Enum.Material.Metal)
+			part(parent, "BenchLegR", cf * CFrame.new(3.2, 0.8, 0), Vector3.new(0.4, 1.6, 1.8), iron, Enum.Material.Metal)
+		end
+	end
+
 	for _, angle in { 30, 90, 150, 210, 270, 330 } do
 		local rad = math.rad(angle)
-		local pos = Vector3.new(math.cos(rad) * 26, 0, math.sin(rad) * 26)
-		local cf = CFrame.lookAt(pos, Vector3.zero)
-		part(plaza, "BenchSeat", cf * CFrame.new(0, 1.6, 0), Vector3.new(8, 0.5, 2.2), wood, Enum.Material.Wood)
-		part(plaza, "BenchBack", cf * CFrame.new(0, 2.7, 1.0), Vector3.new(8, 1.4, 0.4), wood, Enum.Material.Wood)
-		part(plaza, "BenchLegL", cf * CFrame.new(-3.2, 0.8, 0), Vector3.new(0.4, 1.6, 1.8), iron, Enum.Material.Metal)
-		part(plaza, "BenchLegR", cf * CFrame.new(3.2, 0.8, 0), Vector3.new(0.4, 1.6, 1.8), iron, Enum.Material.Metal)
+		local pos = pc + Vector3.new(math.cos(rad) * 29, 0, math.sin(rad) * 29)
+		placeBench(plaza, CFrame.lookAt(pos, pc))
+	end
+
+	-- Two park benches inside the South-West Green Park pocket.
+	if Town.Park then
+		local pk = Town.Park.Center
+		placeBench(plaza, CFrame.lookAt(pk + Vector3.new(0, 0, -18), pk))
+		placeBench(plaza, CFrame.lookAt(pk + Vector3.new(0, 0, 18), pk))
 	end
 
 	-- Town Notice Board on the north-east edge of the plaza.
-	local boardCf = CFrame.lookAt(Vector3.new(34, 0, 34), Vector3.zero)
+	local boardCf = CFrame.lookAt(pc + Vector3.new(34, 0, 34), pc)
 	part(plaza, "BoardPostL", boardCf * CFrame.new(-4, 4, 0), Vector3.new(0.7, 8, 0.7), wood, Enum.Material.Wood)
 	part(plaza, "BoardPostR", boardCf * CFrame.new(4, 4, 0), Vector3.new(0.7, 8, 0.7), wood, Enum.Material.Wood)
 	part(plaza, "BoardFrame", boardCf * CFrame.new(0, 5.2, 0), Vector3.new(8.2, 4.6, 0.5), Color3.fromRGB(142, 102, 66), Enum.Material.Wood)
 	part(plaza, "BoardRoof", boardCf * CFrame.new(0, 7.9, 0), Vector3.new(9.4, 0.7, 2.2), Color3.fromRGB(76, 86, 102), Enum.Material.Slate)
 end
 
--- Elevated Stone Terrace & High-Poly Town Hall + Clock Tower -------------------------------------------------
+-- Walkable Multi-Gable Town Hall & Great Hall (built-in terrace, stairs, open double doors, and interior) ---
 local function buildTownHall()
 	local h = Town.TownHall
-	local ter = Town.Terrace
 	local hall = Instance.new("Folder")
 	hall.Name = "TownHall"
 	hall.Parent = folder
 
-	-- Raised stone terrace with retaining wall and grand south + north staircases.
-	local stone = Color3.fromRGB(168, 162, 152)
-	local trim = Color3.fromRGB(192, 186, 174)
-	part(hall, "TerraceDeck", CFrame.new(ter.Center + Vector3.new(0, ter.Height / 2, 0)), Vector3.new(ter.Width, ter.Height, ter.Depth), stone, Enum.Material.Slate)
-	part(hall, "TerraceTrim", CFrame.new(ter.Center + Vector3.new(0, ter.Height + 0.3, 0)), Vector3.new(ter.Width + 2, 0.8, ter.Depth + 2), trim, Enum.Material.Cobblestone)
-
-	local steps = 10
-	local stepH = ter.Height / steps
-	local stepD = 2.2
-	for s = 1, steps do
-		local y = (s - 0.5) * stepH
-		local distFromEdge = (steps - s + 0.5) * stepD
-		-- South staircase (facing Central Plaza)
-		part(hall, "SouthStep_" .. s, CFrame.new(ter.Center.X, y, ter.Center.Z - ter.Depth / 2 - distFromEdge), Vector3.new(ter.StairWidth, stepH, stepD + 0.4), trim, Enum.Material.Slate)
-		-- North staircase (leading toward North Gate)
-		part(hall, "NorthStep_" .. s, CFrame.new(ter.Center.X, y, ter.Center.Z + ter.Depth / 2 + distFromEdge), Vector3.new(ter.StairWidth, stepH, stepD + 0.4), trim, Enum.Material.Slate)
-	end
-
-	-- High-poly Town Hall model on top of the terrace (falls back to primitive hall if missing).
 	local townModels = ServerStorage:FindFirstChild("TownModels")
 	local template = townModels and townModels:FindFirstChild(h.Model)
 	if template then
 		local copy = template:Clone()
 		copy.Name = "TownHallBuilding"
-		copy:ScaleTo(copy:GetScale() * h.Scale)
-		local dir = (h.Faces - h.Position) * Vector3.new(1, 0, 1)
-		local yaw = math.atan2(dir.X, dir.Z)
-		copy:PivotTo(CFrame.new(h.Position) * CFrame.Angles(0, yaw, 0))
-		local box, size = copy:GetBoundingBox()
-		copy:PivotTo(copy:GetPivot() + Vector3.new(0, ter.Height - (box.Position.Y - size.Y / 2) - 0.2, 0))
+		if h.Scale and h.Scale ~= 1 then
+			copy:ScaleTo(copy:GetScale() * h.Scale)
+		end
+		local yaw = math.rad(h.YawDegrees or 0)
+		copy:PivotTo(CFrame.new(h.Position + Vector3.new(0, 0.5, 0)) * CFrame.Angles(0, yaw, 0))
 		for _, p in copy:GetDescendants() do
 			if p:IsA("BasePart") then
 				p.Anchored = true
 			end
 		end
 		copy.Parent = hall
-		return
+	else
+		warn(`[StarterTown] ServerStorage.TownModels.{h.Model} not found`)
 	end
-
-	local cf = CFrame.new(h.Position)
-	part(hall, "MainBody", cf * CFrame.new(0, h.Height / 2, 0), Vector3.new(h.Width, h.Height, h.Depth), h.WallColor, Enum.Material.SmoothPlastic)
-	part(hall, "ClockTower", cf * CFrame.new(0, h.TowerHeight / 2, 0), Vector3.new(h.TowerWidth, h.TowerHeight, h.TowerWidth), h.StoneColor, Enum.Material.Slate)
 end
 
--- High-poly town houses (from ServerStorage.TownModels, falling back to ServerStorage.Models.houses) -------
+-- High-poly town houses (from ServerStorage.TownModels, front doors facing -Z via lookAlong) -------------
 local function buildHouses()
 	local housesFolder = Instance.new("Folder")
 	housesFolder.Name = "TownHouses"
@@ -442,20 +459,19 @@ local function buildHouses()
 		if template then
 			local copy = template:Clone()
 			copy.Name = spec.Model .. "_" .. i
-			local scale = Town.HouseScale[spec.Model] or 1.45
-			copy:ScaleTo(copy:GetScale() * scale)
-			local dir = (spec.Faces - spec.Position) * Vector3.new(1, 0, 1)
-			local yaw = math.atan2(dir.X, dir.Z)
-			copy:PivotTo(CFrame.new(spec.Position) * CFrame.Angles(0, yaw, 0))
-			local box, size = copy:GetBoundingBox()
-			local bottomY = box.Position.Y - size.Y / 2
-			copy:PivotTo(copy:GetPivot() + Vector3.new(0, -bottomY - Town.HouseSink, 0))
-			for _, p in copy:GetDescendants() do
-				if p:IsA("BasePart") then
-					p.Anchored = true
-				end
+			local scale = spec.Scale or Town.HouseScale[spec.Model] or 1.0
+			if scale ~= 1 then
+				copy:ScaleTo(copy:GetScale() * scale)
 			end
+			local dir = (spec.Faces - spec.Position) * Vector3.new(1, 0, 1)
+			if dir.Magnitude < 0.01 then
+				dir = Vector3.new(0, 0, -1)
+			end
+			copy:PivotTo(CFrame.lookAlong(spec.Position + Vector3.new(0, 0.5 - Town.HouseSink, 0), dir))
 			copy.Parent = housesFolder
+			if i % 6 == 0 then
+				task.wait() -- spread heavy high-poly house clones across a few frames so server boot stays smooth
+			end
 		else
 			warn(`[StarterTown] House model {spec.Model} not found`)
 		end

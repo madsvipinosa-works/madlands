@@ -1,11 +1,10 @@
 -- Starter Town layout and visual style. Read-only data; server/TownBuilder turns this into the safe hub.
--- Dense medieval-fantasy walled town (~680 studs across, Radius = 340) with watchtowered walls,
--- bright stone paving, tightly packed timber-framed blocks, a lower Market/Fountain Plaza, and an
--- elevated stone Town Hall Terrace with grand staircases.
+-- Sized (~840 studs across, Radius = 420) around the walkable 250x234 multi-gable Town Hall & Great Hall,
+-- with watchtowered walls, bright stone paving, and high-poly houses packed side-by-side along clear streets.
 return {
 	Name = "Starter Town",
 	Kind = "Town",
-	Radius = 340,
+	Radius = 420,
 	Depth = 16,
 	MaxWalkSlope = 50,
 	GrassColor = Color3.fromRGB(78, 112, 56),
@@ -15,9 +14,9 @@ return {
 
 	-- Arrival spawns inside each gate (used depending on which gate the player teleported from).
 	Spawns = {
-		Default = { Position = Vector3.new(0, 4, -248), LookAt = Vector3.new(0, 4, 0) },
-		OutsideZone1 = { Position = Vector3.new(0, 4, -248), LookAt = Vector3.new(0, 4, 0) },
-		OutsideZone2 = { Position = Vector3.new(0, 4, 248), LookAt = Vector3.new(0, 4, 0) },
+		Default = { Position = Vector3.new(0, 4, -335), LookAt = Vector3.new(0, 4, -45) },
+		OutsideZone1 = { Position = Vector3.new(0, 4, -335), LookAt = Vector3.new(0, 4, -45) },
+		OutsideZone2 = { Position = Vector3.new(0, 4, 335), LookAt = Vector3.new(0, 4, 145) },
 	},
 
 	-- Two gates: South returns to Outside Area 1 (Lv 1-10), North leads to Outside Area 2 (Lv 10-20).
@@ -25,7 +24,7 @@ return {
 		South = {
 			Name = "Outside Area 1",
 			DestinationZone = "OutsideZone1",
-			Z = -320,
+			Z = -400,
 			YawDegrees = 0,
 			Scale = 1.5,
 			PromptKey = Enum.KeyCode.F,
@@ -36,7 +35,7 @@ return {
 		North = {
 			Name = "Outside Area 2",
 			DestinationZone = "OutsideZone2",
-			Z = 320,
+			Z = 400,
 			YawDegrees = 180,
 			Scale = 1.5,
 			PromptKey = Enum.KeyCode.F,
@@ -52,191 +51,183 @@ return {
 		Scale = 3.8,
 		Sink = 3,
 		TowerModel = "WallWatchtower",
-		TowerScale = 1.35,
+		TowerScale = 1.45,
 		EastPath = {
-			Vector3.new(145, 0, -274),
-			Vector3.new(225, 0, -240),
-			Vector3.new(295, 0, -170),
-			Vector3.new(335, 0, -85),
-			Vector3.new(348, 0, 0),
-			Vector3.new(335, 0, 85),
-			Vector3.new(295, 0, 170),
-			Vector3.new(225, 0, 240),
-			Vector3.new(145, 0, 274),
+			Vector3.new(145, 0, -352),
+			Vector3.new(255, 0, -315),
+			Vector3.new(348, 0, -235),
+			Vector3.new(405, 0, -120),
+			Vector3.new(424, 0, 0),
+			Vector3.new(405, 0, 120),
+			Vector3.new(348, 0, 235),
+			Vector3.new(255, 0, 315),
+			Vector3.new(145, 0, 352),
 		},
 		WestPath = {
-			Vector3.new(-145, 0, -274),
-			Vector3.new(-225, 0, -240),
-			Vector3.new(-295, 0, -170),
-			Vector3.new(-335, 0, -85),
-			Vector3.new(-348, 0, 0),
-			Vector3.new(-335, 0, 85),
-			Vector3.new(-295, 0, 170),
-			Vector3.new(-225, 0, 240),
-			Vector3.new(-145, 0, 274),
+			Vector3.new(-145, 0, -352),
+			Vector3.new(-255, 0, -315),
+			Vector3.new(-348, 0, -235),
+			Vector3.new(-405, 0, -120),
+			Vector3.new(-424, 0, 0),
+			Vector3.new(-405, 0, 120),
+			Vector3.new(-348, 0, 235),
+			Vector3.new(-255, 0, 315),
+			Vector3.new(-145, 0, 352),
 		},
 		Watchtowers = {
-			Vector3.new(225, 0, -240), Vector3.new(318, 0, -128), Vector3.new(348, 0, 0), Vector3.new(318, 0, 128), Vector3.new(225, 0, 240),
-			Vector3.new(-225, 0, -240), Vector3.new(-318, 0, -128), Vector3.new(-348, 0, 0), Vector3.new(-318, 0, 128), Vector3.new(-225, 0, 240),
+			Vector3.new(255, 0, -315), Vector3.new(382, 0, -175), Vector3.new(424, 0, 0), Vector3.new(382, 0, 175), Vector3.new(255, 0, 315),
+			Vector3.new(-255, 0, -315), Vector3.new(-382, 0, -175), Vector3.new(-424, 0, 0), Vector3.new(-382, 0, 175), Vector3.new(-255, 0, 315),
 		},
 	},
 
-	-- Cobblestone streets & Central Plaza.
+	-- Cobblestone streets & Central Fountain Plaza (just south of the Town Hall's grand front staircase).
+	PlazaCenter = Vector3.new(0, 0, -45),
 	PlazaRadius = 56,
-	MainStreetWidth = 26,
-	CrossStreetWidth = 22,
-
-	-- Elevated Stone Terrace for the Town Hall (centered north of the Fountain Plaza, with grand stairs).
-	Terrace = {
-		Center = Vector3.new(0, 0, 118),
-		Width = 112,
-		Depth = 88,
-		Height = 10,
-		StairWidth = 26,
+	FountainModel = "PlazaFountainHighPoly",
+	BenchModel = "TownBenchHighPoly",
+	MainStreetWidth = 30,
+	CrossStreetWidth = 26,
+	SideStreets = {
+		{ Center = Vector3.new(0, -2, -45), Size = Vector3.new(580, 4, 26) }, -- Main East-West Cross Avenue through Central Plaza
+		{ Center = Vector3.new(0, -2, -244), Size = Vector3.new(520, 4, 22) }, -- South Cross Lane
+		{ Center = Vector3.new(-152, -2, 30), Size = Vector3.new(22, 4, 560) }, -- West Flanking Boulevard around Town Hall
+		{ Center = Vector3.new(152, -2, 30), Size = Vector3.new(22, 4, 560) }, -- East Flanking Boulevard around Town Hall
+		{ Center = Vector3.new(0, -2, 296), Size = Vector3.new(420, 4, 22) }, -- North Cross Boulevard behind Town Hall
 	},
 
-	-- Town Hall sitting atop the elevated terrace.
+	-- Walkable 250x234 Multi-Gable Town Hall & Great Hall (carries its own 208x184x10 stone terrace & 4 staircases).
 	TownHall = {
 		Model = "TownHallHighPoly",
-		Position = Vector3.new(0, 10, 124),
-		Faces = Vector3.new(0, 10, 0),
-		Scale = 1.45,
-		-- Primitive fallback dimensions if mesh is not loaded:
-		Width = 60,
-		Depth = 34,
-		Height = 28,
-		TowerWidth = 16,
-		TowerHeight = 84,
-		WallColor = Color3.fromRGB(224, 212, 188),
-		StoneColor = Color3.fromRGB(154, 150, 144),
-		RoofColor = Color3.fromRGB(168, 86, 62),
-		TimberColor = Color3.fromRGB(78, 52, 34),
+		Position = Vector3.new(0, 0, 145), -- South stairs land at Z = +28 facing Central Plaza (-45); North stairs at Z = +262
+		YawDegrees = 0, -- Built facing -Z (South Plaza)
+		Scale = 1.0,
 	},
 
 	-- West Quarter cobblestone Market Square.
 	MarketSquare = {
-		Center = Vector3.new(-135, 0, 0),
-		Size = Vector3.new(96, 4, 86),
+		Center = Vector3.new(-225, 0, -45),
+		Size = Vector3.new(104, 4, 68),
 	},
 
-	-- Small green park pocket tucked neatly beside the inner stone terrace (matching the reference layout).
+	-- Small green park pocket tucked neatly into the South-West block.
 	Park = {
-		Center = Vector3.new(-135, 0, -130),
-		Width = 68,
-		Depth = 56,
+		Center = Vector3.new(-235, 0, -165),
+		Width = 76,
+		Depth = 66,
 	},
 
-	-- High-poly town building set (stored in ServerStorage.TownModels, fallback to Models.houses).
-	-- Dense city blocks lining the boulevards, side streets, and outer ring.
-	HouseSink = 0.25,
+	-- Full-scale high-poly Medieval Houses (stored in ServerStorage.TownModels, front doors facing -Z).
+	-- Built at 1:1 player scale (~32-59w x 48-60h x 40d) and placed right beside each other along cobblestone streets.
+	HouseSink = 0.15,
 	HouseScale = {
-		TownHouse = 1.45,
-		TownCottage = 1.4,
-		TownMerchantHouse = 1.45,
-		TownBank = 1.5,
-		TownInn = 1.5,
-		TownBarracks = 1.5,
-		VillageChiefHouse = 1.85,
-		VillageCottage = 1.75,
-		VillageFarmhouse = 1.8,
+		MedievalHouse_A = 1.0,
+		MedievalHouse_B = 1.0,
+		MedievalHouse_C = 1.0,
+		MedievalHouse_D = 1.0,
 	},
 	Houses = {
-		-- South Boulevard (tightly lined both sides)
-		{ Model = "TownCottage", Position = Vector3.new(-44, 0, -242), Faces = Vector3.new(0, 0, -240) },
-		{ Model = "TownMerchantHouse", Position = Vector3.new(44, 0, -242), Faces = Vector3.new(0, 0, -240) },
-		{ Model = "TownHouse", Position = Vector3.new(-48, 0, -200), Faces = Vector3.new(0, 0, -198) },
-		{ Model = "TownCottage", Position = Vector3.new(46, 0, -200), Faces = Vector3.new(0, 0, -198) },
-		{ Model = "TownMerchantHouse", Position = Vector3.new(-46, 0, -158), Faces = Vector3.new(0, 0, -156) },
-		{ Model = "TownHouse", Position = Vector3.new(48, 0, -158), Faces = Vector3.new(0, 0, -156) },
-		{ Model = "TownCottage", Position = Vector3.new(-46, 0, -116), Faces = Vector3.new(0, 0, -114) },
-		{ Model = "TownMerchantHouse", Position = Vector3.new(46, 0, -116), Faces = Vector3.new(0, 0, -114) },
-		{ Model = "TownHouse", Position = Vector3.new(-48, 0, -74), Faces = Vector3.new(0, 0, -72) },
-		{ Model = "TownCottage", Position = Vector3.new(48, 0, -74), Faces = Vector3.new(0, 0, -72) },
+		-- South Main Boulevard (Z = -345 to -115, doors facing X = 0 boulevard): tight side-by-side rows!
+		{ Model = "MedievalHouse_A", Position = Vector3.new(-36, 0, -336), Faces = Vector3.new(0, 0, -336) },
+		{ Model = "MedievalHouse_D", Position = Vector3.new(-36, 0, -296), Faces = Vector3.new(0, 0, -296) },
+		{ Model = "MedievalHouse_B", Position = Vector3.new(-38, 0, -198), Faces = Vector3.new(0, 0, -198) },
+		{ Model = "MedievalHouse_A", Position = Vector3.new(-36, 0, -156), Faces = Vector3.new(0, 0, -156) },
+		{ Model = "MedievalHouse_D", Position = Vector3.new(-36, 0, -116), Faces = Vector3.new(0, 0, -116) },
 
-		-- South-West Quarter (around the Park Pocket & inner ring)
-		{ Model = "TownHouse", Position = Vector3.new(-92, 0, -236), Faces = Vector3.new(-92, 0, -180) },
-		{ Model = "TownCottage", Position = Vector3.new(-142, 0, -225), Faces = Vector3.new(-135, 0, -170) },
-		{ Model = "TownMerchantHouse", Position = Vector3.new(-194, 0, -198), Faces = Vector3.new(-160, 0, -150) },
-		{ Model = "TownHouse", Position = Vector3.new(-240, 0, -156), Faces = Vector3.new(-190, 0, -120) },
-		{ Model = "TownCottage", Position = Vector3.new(-276, 0, -104), Faces = Vector3.new(-220, 0, -80) },
-		{ Model = "TownMerchantHouse", Position = Vector3.new(-225, 0, -74), Faces = Vector3.new(-170, 0, -45) },
-		{ Model = "TownHouse", Position = Vector3.new(-94, 0, -78), Faces = Vector3.new(-120, 0, -100) },
+		{ Model = "MedievalHouse_D", Position = Vector3.new(36, 0, -336), Faces = Vector3.new(0, 0, -336) },
+		{ Model = "MedievalHouse_A", Position = Vector3.new(36, 0, -296), Faces = Vector3.new(0, 0, -296) },
+		{ Model = "MedievalHouse_B", Position = Vector3.new(38, 0, -198), Faces = Vector3.new(0, 0, -198) },
+		{ Model = "MedievalHouse_D", Position = Vector3.new(36, 0, -156), Faces = Vector3.new(0, 0, -156) },
+		{ Model = "MedievalHouse_A", Position = Vector3.new(36, 0, -116), Faces = Vector3.new(0, 0, -116) },
 
-		-- West Quarter (Market Square & Bank Vault)
-		{ Model = "TownBank", Position = Vector3.new(-225, 0, 0), Faces = Vector3.new(-135, 0, 0) },
-		{ Model = "TownMerchantHouse", Position = Vector3.new(-278, 0, -34), Faces = Vector3.new(-220, 0, -10) },
-		{ Model = "TownCottage", Position = Vector3.new(-278, 0, 38), Faces = Vector3.new(-220, 0, 15) },
-		{ Model = "TownHouse", Position = Vector3.new(-218, 0, 82), Faces = Vector3.new(-160, 0, 45) },
-		{ Model = "TownMerchantHouse", Position = Vector3.new(-264, 0, 128), Faces = Vector3.new(-200, 0, 95) },
-		{ Model = "TownCottage", Position = Vector3.new(-155, 0, 88), Faces = Vector3.new(-135, 0, 35) },
-		{ Model = "TownHouse", Position = Vector3.new(-108, 0, 74), Faces = Vector3.new(-80, 0, 25) },
+		-- South Cross Lane (Z = -244): tight side-by-side rows facing the lane
+		{ Model = "MedievalHouse_A", Position = Vector3.new(-92, 0, -276), Faces = Vector3.new(-92, 0, -244) },
+		{ Model = "MedievalHouse_B", Position = Vector3.new(-196, 0, -278), Faces = Vector3.new(-196, 0, -244) },
+		{ Model = "MedievalHouse_D", Position = Vector3.new(-240, 0, -276), Faces = Vector3.new(-240, 0, -244) },
 
-		-- South-East Quarter (dense residential blocks)
-		{ Model = "TownCottage", Position = Vector3.new(92, 0, -236), Faces = Vector3.new(92, 0, -180) },
-		{ Model = "TownHouse", Position = Vector3.new(142, 0, -225), Faces = Vector3.new(135, 0, -170) },
-		{ Model = "TownMerchantHouse", Position = Vector3.new(194, 0, -198), Faces = Vector3.new(160, 0, -150) },
-		{ Model = "TownCottage", Position = Vector3.new(240, 0, -156), Faces = Vector3.new(190, 0, -120) },
-		{ Model = "TownHouse", Position = Vector3.new(276, 0, -104), Faces = Vector3.new(220, 0, -80) },
-		{ Model = "TownMerchantHouse", Position = Vector3.new(138, 0, -145), Faces = Vector3.new(90, 0, -145) },
-		{ Model = "TownCottage", Position = Vector3.new(192, 0, -110), Faces = Vector3.new(140, 0, -80) },
-		{ Model = "TownHouse", Position = Vector3.new(105, 0, -76), Faces = Vector3.new(80, 0, -40) },
+		{ Model = "MedievalHouse_D", Position = Vector3.new(92, 0, -276), Faces = Vector3.new(92, 0, -244) },
+		{ Model = "MedievalHouse_C", Position = Vector3.new(198, 0, -278), Faces = Vector3.new(198, 0, -244) },
+		{ Model = "MedievalHouse_A", Position = Vector3.new(252, 0, -276), Faces = Vector3.new(252, 0, -244) },
 
-		-- East Quarter (Barracks & Training Yard)
-		{ Model = "TownBarracks", Position = Vector3.new(238, 0, 0), Faces = Vector3.new(148, 0, 0) },
-		{ Model = "TownHouse", Position = Vector3.new(280, 0, -42), Faces = Vector3.new(220, 0, -15) },
-		{ Model = "TownCottage", Position = Vector3.new(280, 0, 44), Faces = Vector3.new(220, 0, 15) },
-		{ Model = "TownMerchantHouse", Position = Vector3.new(222, 0, 88), Faces = Vector3.new(165, 0, 50) },
-		{ Model = "TownHouse", Position = Vector3.new(122, 0, 86), Faces = Vector3.new(122, 0, 30) },
+		{ Model = "MedievalHouse_B", Position = Vector3.new(94, 0, -210), Faces = Vector3.new(94, 0, -244) },
+		{ Model = "MedievalHouse_A", Position = Vector3.new(196, 0, -210), Faces = Vector3.new(196, 0, -244) },
+		{ Model = "MedievalHouse_D", Position = Vector3.new(236, 0, -210), Faces = Vector3.new(236, 0, -244) },
 
-		-- North Quarter (Inn, Town Hall flank blocks, North Gate approach)
-		{ Model = "TownInn", Position = Vector3.new(108, 0, 148), Faces = Vector3.new(40, 0, 110) },
-		{ Model = "TownMerchantHouse", Position = Vector3.new(-108, 0, 148), Faces = Vector3.new(-40, 0, 110) },
-		{ Model = "TownHouse", Position = Vector3.new(-188, 0, 178), Faces = Vector3.new(-135, 0, 145) },
-		{ Model = "TownCottage", Position = Vector3.new(188, 0, 178), Faces = Vector3.new(135, 0, 145) },
-		{ Model = "TownMerchantHouse", Position = Vector3.new(-130, 0, 224), Faces = Vector3.new(-80, 0, 195) },
-		{ Model = "TownHouse", Position = Vector3.new(130, 0, 224), Faces = Vector3.new(80, 0, 195) },
-		{ Model = "TownCottage", Position = Vector3.new(-54, 0, 240), Faces = Vector3.new(0, 0, 236) },
-		{ Model = "TownMerchantHouse", Position = Vector3.new(54, 0, 240), Faces = Vector3.new(0, 0, 236) },
+		-- West Market Square & Cross Avenue (Z = -45)
+		{ Model = "MedievalHouse_B", Position = Vector3.new(-96, 0, -88), Faces = Vector3.new(-96, 0, -45) },
+		{ Model = "MedievalHouse_A", Position = Vector3.new(-202, 0, -102), Faces = Vector3.new(-202, 0, -45) },
+		{ Model = "MedievalHouse_D", Position = Vector3.new(-242, 0, -102), Faces = Vector3.new(-242, 0, -45) },
+
+		{ Model = "MedievalHouse_D", Position = Vector3.new(-96, 0, -2), Faces = Vector3.new(-96, 0, -45) },
+		{ Model = "MedievalHouse_B", Position = Vector3.new(-204, 0, 12), Faces = Vector3.new(-204, 0, -45) },
+		{ Model = "MedievalHouse_A", Position = Vector3.new(-248, 0, 12), Faces = Vector3.new(-248, 0, -45) },
+		{ Model = "MedievalHouse_C", Position = Vector3.new(-316, 0, -45), Faces = Vector3.new(-225, 0, -45), Scale = 1.12 }, -- Grand Bank & Guild Manor
+
+		-- East Training Avenue (Z = -45)
+		{ Model = "MedievalHouse_A", Position = Vector3.new(96, 0, -88), Faces = Vector3.new(96, 0, -45) },
+		{ Model = "MedievalHouse_D", Position = Vector3.new(206, 0, -102), Faces = Vector3.new(206, 0, -45) },
+		{ Model = "MedievalHouse_B", Position = Vector3.new(250, 0, -102), Faces = Vector3.new(250, 0, -45) },
+
+		{ Model = "MedievalHouse_C", Position = Vector3.new(102, 0, 4), Faces = Vector3.new(102, 0, -45), Scale = 1.08 }, -- Grand Town Inn & Tavern
+		{ Model = "MedievalHouse_A", Position = Vector3.new(206, 0, 12), Faces = Vector3.new(206, 0, -45) },
+		{ Model = "MedievalHouse_D", Position = Vector3.new(248, 0, 12), Faces = Vector3.new(248, 0, -45) },
+		{ Model = "MedievalHouse_C", Position = Vector3.new(318, 0, -45), Faces = Vector3.new(235, 0, -45), Scale = 1.12 }, -- Adventurers' Barracks Manor
+
+		-- West & East Flanking Boulevards beside the Town Hall (X = ±152, clear of Town Hall terrace)
+		{ Model = "MedievalHouse_A", Position = Vector3.new(-190, 0, 76), Faces = Vector3.new(-152, 0, 76) },
+		{ Model = "MedievalHouse_B", Position = Vector3.new(-192, 0, 118), Faces = Vector3.new(-152, 0, 118) },
+		{ Model = "MedievalHouse_D", Position = Vector3.new(-190, 0, 162), Faces = Vector3.new(-152, 0, 162) },
+		{ Model = "MedievalHouse_A", Position = Vector3.new(-190, 0, 202), Faces = Vector3.new(-152, 0, 202) },
+
+		{ Model = "MedievalHouse_D", Position = Vector3.new(190, 0, 76), Faces = Vector3.new(152, 0, 76) },
+		{ Model = "MedievalHouse_B", Position = Vector3.new(192, 0, 118), Faces = Vector3.new(152, 0, 118) },
+		{ Model = "MedievalHouse_A", Position = Vector3.new(190, 0, 162), Faces = Vector3.new(152, 0, 162) },
+		{ Model = "MedievalHouse_D", Position = Vector3.new(190, 0, 202), Faces = Vector3.new(152, 0, 202) },
+
+		-- North Cross Boulevard (Z = 296, leading to North Gate)
+		{ Model = "MedievalHouse_B", Position = Vector3.new(-106, 0, 332), Faces = Vector3.new(-106, 0, 296) },
+		{ Model = "MedievalHouse_A", Position = Vector3.new(-62, 0, 330), Faces = Vector3.new(-62, 0, 296) },
+		{ Model = "MedievalHouse_D", Position = Vector3.new(62, 0, 330), Faces = Vector3.new(62, 0, 296) },
+		{ Model = "MedievalHouse_B", Position = Vector3.new(106, 0, 332), Faces = Vector3.new(106, 0, 296) },
 	},
 
 	-- West Quarter Market Stalls (6 stalls lining the cobblestone Market Square).
 	MarketStalls = {
-		{ Position = Vector3.new(-110, 0, -34), YawDegrees = 0, AwningColor = Color3.fromRGB(186, 62, 54) },
-		{ Position = Vector3.new(-135, 0, -34), YawDegrees = 0, AwningColor = Color3.fromRGB(54, 120, 168) },
-		{ Position = Vector3.new(-160, 0, -34), YawDegrees = 0, AwningColor = Color3.fromRGB(196, 148, 52) },
-		{ Position = Vector3.new(-110, 0, 34), YawDegrees = 180, AwningColor = Color3.fromRGB(76, 148, 86) },
-		{ Position = Vector3.new(-135, 0, 34), YawDegrees = 180, AwningColor = Color3.fromRGB(156, 82, 168) },
-		{ Position = Vector3.new(-160, 0, 34), YawDegrees = 180, AwningColor = Color3.fromRGB(186, 62, 54) },
+		{ Position = Vector3.new(-198, 0, -70), YawDegrees = 0, AwningColor = Color3.fromRGB(186, 62, 54) },
+		{ Position = Vector3.new(-225, 0, -70), YawDegrees = 0, AwningColor = Color3.fromRGB(54, 120, 168) },
+		{ Position = Vector3.new(-252, 0, -70), YawDegrees = 0, AwningColor = Color3.fromRGB(196, 148, 52) },
+		{ Position = Vector3.new(-198, 0, -20), YawDegrees = 180, AwningColor = Color3.fromRGB(76, 148, 86) },
+		{ Position = Vector3.new(-225, 0, -20), YawDegrees = 180, AwningColor = Color3.fromRGB(156, 82, 168) },
+		{ Position = Vector3.new(-252, 0, -20), YawDegrees = 180, AwningColor = Color3.fromRGB(186, 62, 54) },
 	},
 
 	-- East Quarter Training Yard: fenced dirt arena with 5 target dummies.
 	TrainingYard = {
-		Center = Vector3.new(148, 0, 0),
-		Size = Vector3.new(64, 0, 60),
+		Center = Vector3.new(235, 0, -45),
+		Size = Vector3.new(64, 0, 56),
 		Dummies = {
-			Vector3.new(162, 0, -20),
-			Vector3.new(168, 0, -10),
-			Vector3.new(172, 0, 0),
-			Vector3.new(168, 0, 10),
-			Vector3.new(162, 0, 20),
+			Vector3.new(248, 0, -61),
+			Vector3.new(252, 0, -53),
+			Vector3.new(254, 0, -45),
+			Vector3.new(252, 0, -37),
+			Vector3.new(248, 0, -29),
 		},
 	},
 
 	-- Boulevard & plaza lantern posts.
 	Lanterns = {
-		Vector3.new(-16, 0, -230), Vector3.new(16, 0, -230),
-		Vector3.new(-16, 0, -170), Vector3.new(16, 0, -170),
-		Vector3.new(-16, 0, -110), Vector3.new(16, 0, -110),
-		Vector3.new(-16, 0, 210), Vector3.new(16, 0, 210),
-		Vector3.new(-38, 0, -38), Vector3.new(38, 0, -38),
-		Vector3.new(-38, 0, 38), Vector3.new(38, 0, 38),
-		Vector3.new(-82, 0, -15), Vector3.new(-82, 0, 15),
-		Vector3.new(82, 0, -15), Vector3.new(82, 0, 15),
+		Vector3.new(-17, 0, -320), Vector3.new(17, 0, -320),
+		Vector3.new(-17, 0, -215), Vector3.new(17, 0, -215),
+		Vector3.new(-17, 0, -120), Vector3.new(17, 0, -120),
+		Vector3.new(-38, 0, -83), Vector3.new(38, 0, -83),
+		Vector3.new(-38, 0, -7), Vector3.new(38, 0, -7),
+		Vector3.new(-17, 0, 315), Vector3.new(17, 0, 315),
+		Vector3.new(-138, 0, 90), Vector3.new(138, 0, 90),
+		Vector3.new(-138, 0, 195), Vector3.new(138, 0, 195),
 	},
 
-	-- Trees in the green park pocket and key town corners.
+	-- Trees in the green park pocket and plaza corners.
 	Trees = {
-		Scale = { 1.4, 1.9 },
+		Scale = { 1.5, 2.0 },
 		TrunkColor = Color3.fromRGB(96, 68, 44),
 		Leaves = {
 			Color3.fromRGB(58, 102, 48),
@@ -245,13 +236,9 @@ return {
 			Color3.fromRGB(96, 128, 56),
 		},
 		Spots = {
-			-- South-West Park Pocket
-			Vector3.new(-116, 0, -150), Vector3.new(-156, 0, -150),
-			Vector3.new(-160, 0, -112), Vector3.new(-112, 0, -112),
-			-- Plaza & Terrace flanks
-			Vector3.new(-68, 0, 48), Vector3.new(68, 0, 48),
-			Vector3.new(-82, 0, 185), Vector3.new(82, 0, 185),
-			Vector3.new(-215, 0, -145), Vector3.new(215, 0, -145),
+			Vector3.new(-212, 0, -185), Vector3.new(-258, 0, -185),
+			Vector3.new(-258, 0, -145), Vector3.new(-212, 0, -145),
+			Vector3.new(-68, 0, -45), Vector3.new(68, 0, -45),
 		},
 	},
 
