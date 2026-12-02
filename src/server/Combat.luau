@@ -12,6 +12,7 @@ local Skills = require(ReplicatedStorage.Shared.Config.Skills)
 local EffectStyle = require(ReplicatedStorage.Shared.Config.Effects)
 local SwingAnimations = require(ReplicatedStorage.Shared.Config.SwingAnimations)
 local DashConfig = require(ReplicatedStorage.Shared.Config.Dash)
+local SprintConfig = require(ReplicatedStorage.Shared.Config.Sprint)
 local PlayerData = require(script.Parent.PlayerData)
 local WeaponVisuals = require(script.Parent.WeaponVisuals)
 
@@ -25,6 +26,7 @@ local swingRemote = makeRemote("Swing")
 local skillRemote = makeRemote("UseSkill") -- client -> server: skill slot number
 local skillUsedRemote = makeRemote("SkillUsed") -- server -> client: slot and cooldown, so the bar shows the real cooldown
 local dashRemote = makeRemote("DashStep") -- client -> server: "I pressed E"
+local sprintRemote = makeRemote("Sprint") -- client -> server: boolean (Shift held/released)
 local waveRemote = makeRemote("WaveFired") -- server -> every client: draw a wave (shooter, start, direction, speed, range)
 local projectileRemote = makeRemote("Projectile") -- server -> every client: draw arrows, spells and where they land
 
@@ -546,6 +548,20 @@ dashRemote.OnServerEvent:Connect(function(player) -- extra arguments are ignored
 		mover.VectorVelocity = direction * startSpeed * (1 - progress ^ 2)
 	end)
 	dashRemote:FireClient(player) -- the client draws the dash only when the server accepted it
+end)
+
+-- Shift-to-sprint: server validates and sets WalkSpeed from Config/Sprint.
+sprintRemote.OnServerEvent:Connect(function(player, wantSprint)
+	if typeof(wantSprint) ~= "boolean" then
+		return
+	end
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not (humanoid and humanoid.Health > 0) then
+		return
+	end
+	humanoid.WalkSpeed = if wantSprint then SprintConfig.SprintSpeed else SprintConfig.WalkSpeed
+	character:SetAttribute("Sprinting", wantSprint)
 end)
 
 Players.PlayerRemoving:Connect(function(player)

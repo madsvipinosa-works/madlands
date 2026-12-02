@@ -12,6 +12,7 @@ local Config = require(Shared:WaitForChild("Quests"))
 local WeaponMaster = require(Shared:WaitForChild("WeaponMaster"))
 local Weapons = require(Shared:WaitForChild("Weapons"))
 local GuideStyle = require(Shared:WaitForChild("Guide"))
+local StarterTown = require(Shared:WaitForChild("StarterTown"))
 local zone = require(Shared:WaitForChild("Zones")).OutsideZone1
 local Dialogue = require(script.Parent.Dialogue)
 local Guide = require(script.Parent.Guide)
@@ -105,6 +106,17 @@ local function goalFor(stage, quest)
 end
 
 local function refresh()
+	if workspace:GetAttribute("CurrentZone") == "StarterTown" then
+		tracker.Visible = true
+		trackerTitle.Text = "Starter Town"
+		trackerLine.Text = "Head to the South Gate for Outside Area 1"
+		local gateTarget = Vector3.new(0, 0, StarterTown.Gates.South.Z + 14)
+		Guide.SetGoal(function()
+			return gateTarget, GuideStyle.HideAtVillager
+		end)
+		return
+	end
+
 	local stage, quest, state = current()
 	tracker.Visible = stage ~= nil and stage ~= "None"
 	if stage == "Weapon" then
@@ -237,6 +249,7 @@ CollectionService:GetInstanceAddedSignal("Villager"):Connect(label)
 for _, model in CollectionService:GetTagged("Villager") do
 	task.spawn(label, model)
 end
+workspace:GetAttributeChangedSignal("CurrentZone"):Connect(refresh)
 player:GetAttributeChangedSignal("Quests"):Connect(refresh)
 player:GetAttributeChangedSignal("Weapon"):Connect(refresh)
 refresh()

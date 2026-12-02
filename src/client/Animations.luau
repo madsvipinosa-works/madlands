@@ -79,7 +79,7 @@ end
 local function buildSequence(def)
 	local sequence = Instance.new("KeyframeSequence")
 	sequence.Loop = false
-	sequence.Priority = Enum.AnimationPriority.Action
+	sequence.Priority = Enum.AnimationPriority.Action2
 	for i = 0, math.ceil(def.Duration / STEP) do
 		local t = math.min(i * STEP, def.Duration)
 		local pose = poseAt(def, t)
@@ -130,7 +130,7 @@ function Animations.Play(name, speed, arrowLook) -- arrowLook: the arrow to show
 		local animation = Instance.new("Animation")
 		animation.AnimationId = if published then def.AssetId else ids[name]
 		entry = { animator = animator, track = animator:LoadAnimation(animation) }
-		entry.track.Priority = Enum.AnimationPriority.Action
+		entry.track.Priority = Enum.AnimationPriority.Action2
 		tracks[key] = entry
 	end
 	entry.track:Play(0.05)

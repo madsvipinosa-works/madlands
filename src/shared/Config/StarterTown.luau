@@ -45,13 +45,13 @@ return {
 		},
 	},
 
-	-- Perimeter stone wall (Scale 3.8 matches the 1.5x gatehouses) + watchtowers along the curve.
+	-- Perimeter stone wall (Scale 3.8 = ~64 studs tall) + watchtowers (Scale 2.65 = ~82 studs tall, towering ~18 studs above the wall!).
 	Wall = {
 		Model = "WallPiece",
 		Scale = 3.8,
 		Sink = 3,
 		TowerModel = "WallWatchtower",
-		TowerScale = 1.45,
+		TowerScale = 2.65,
 		EastPath = {
 			Vector3.new(145, 0, -352),
 			Vector3.new(255, 0, -315),
@@ -190,14 +190,14 @@ return {
 		{ Model = "MedievalHouse_B", Position = Vector3.new(106, 0, 332), Faces = Vector3.new(106, 0, 296) },
 	},
 
-	-- West Quarter Market Stalls (6 stalls lining the cobblestone Market Square).
+	-- West Quarter Market Stalls (6 high-poly stalls from ServerStorage.TownModels lining the Market Square).
 	MarketStalls = {
-		{ Position = Vector3.new(-198, 0, -70), YawDegrees = 0, AwningColor = Color3.fromRGB(186, 62, 54) },
-		{ Position = Vector3.new(-225, 0, -70), YawDegrees = 0, AwningColor = Color3.fromRGB(54, 120, 168) },
-		{ Position = Vector3.new(-252, 0, -70), YawDegrees = 0, AwningColor = Color3.fromRGB(196, 148, 52) },
-		{ Position = Vector3.new(-198, 0, -20), YawDegrees = 180, AwningColor = Color3.fromRGB(76, 148, 86) },
-		{ Position = Vector3.new(-225, 0, -20), YawDegrees = 180, AwningColor = Color3.fromRGB(156, 82, 168) },
-		{ Position = Vector3.new(-252, 0, -20), YawDegrees = 180, AwningColor = Color3.fromRGB(186, 62, 54) },
+		{ Model = "MarketStall_Red", Position = Vector3.new(-197, 0, -70), Faces = Vector3.new(-197, 0, -45) },
+		{ Model = "MarketStall_Blue", Position = Vector3.new(-225, 0, -70), Faces = Vector3.new(-225, 0, -45) },
+		{ Model = "MarketStall_Red", Position = Vector3.new(-253, 0, -70), Faces = Vector3.new(-253, 0, -45) },
+		{ Model = "MarketStall_Blue", Position = Vector3.new(-197, 0, -20), Faces = Vector3.new(-197, 0, -45) },
+		{ Model = "MarketStall_Red", Position = Vector3.new(-225, 0, -20), Faces = Vector3.new(-225, 0, -45) },
+		{ Model = "MarketStall_Blue", Position = Vector3.new(-253, 0, -20), Faces = Vector3.new(-253, 0, -45) },
 	},
 
 	-- East Quarter Training Yard: fenced dirt arena with 5 target dummies.
@@ -236,9 +236,14 @@ return {
 			Color3.fromRGB(96, 128, 56),
 		},
 		Spots = {
+			-- South-West Green Park (planted directly in grass)
 			Vector3.new(-212, 0, -185), Vector3.new(-258, 0, -185),
 			Vector3.new(-258, 0, -145), Vector3.new(-212, 0, -145),
-			Vector3.new(-68, 0, -45), Vector3.new(68, 0, -45),
+			-- Central Plaza & Boulevard Trees (planted in circular stone-brick planter beds!)
+			Vector3.new(-64, 0, -45), Vector3.new(64, 0, -45),
+			Vector3.new(-46, 0, -86), Vector3.new(46, 0, -86),
+			Vector3.new(-46, 0, -4), Vector3.new(46, 0, -4),
+			Vector3.new(-20, 0, -268), Vector3.new(20, 0, -268),
 		},
 	},
 

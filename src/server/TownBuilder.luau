@@ -478,22 +478,42 @@ local function buildHouses()
 	end
 end
 
--- West Quarter Market Stalls ---------------------------------------------------------------------------------
+-- West Quarter Market Stalls (high-poly stalls from ServerStorage.TownModels, sitting flush on cobblestone) ---
 local function buildMarket()
 	local market = Instance.new("Folder")
 	market.Name = "MarketStalls"
 	market.Parent = folder
 
+	local townModels = ServerStorage:FindFirstChild("TownModels")
+	local terrainRay = RaycastParams.new()
+	terrainRay.FilterType = Enum.RaycastFilterType.Include
+	terrainRay.FilterDescendantsInstances = { terrain }
+
 	local wood = Color3.fromRGB(112, 74, 44)
 	for i, stall in Town.MarketStalls do
-		local cf = CFrame.new(stall.Position) * CFrame.Angles(0, math.rad(stall.YawDegrees), 0)
-		part(market, "Counter_" .. i, cf * CFrame.new(0, 1.8, 0), Vector3.new(10, 3.6, 4.4), wood, Enum.Material.Wood)
-		for _, sx in { -4.6, 4.6 } do
-			for _, sz in { -1.9, 1.9 } do
-				part(market, "Post", cf * CFrame.new(sx, 4.6, sz), Vector3.new(0.5, 9.2, 0.5), wood, Enum.Material.Wood)
-			end
+		local hit = workspace:Raycast(Vector3.new(stall.Position.X, 40, stall.Position.Z), Vector3.new(0, -80, 0), terrainRay)
+		local gY = hit and hit.Position.Y or 1.8
+		local dir = if stall.Faces then (stall.Faces - stall.Position) * Vector3.new(1, 0, 1) else Vector3.new(0, 0, -1)
+		if dir.Magnitude < 0.01 then
+			dir = Vector3.new(0, 0, -1)
 		end
-		part(market, "Awning_" .. i, cf * CFrame.new(0, 9.2, 0) * CFrame.Angles(math.rad(10), 0, 0), Vector3.new(11.2, 0.5, 6.2), stall.AwningColor, Enum.Material.Fabric)
+
+		local template = townModels and stall.Model and townModels:FindFirstChild(stall.Model)
+		if template then
+			local copy = template:Clone()
+			copy.Name = stall.Model .. "_" .. i
+			copy:PivotTo(CFrame.lookAlong(Vector3.new(stall.Position.X, gY + 0.45, stall.Position.Z), dir))
+			for _, p in copy:GetDescendants() do
+				if p:IsA("BasePart") then
+					p.Anchored = true
+				end
+			end
+			copy.Parent = market
+		else
+			local cf = CFrame.lookAlong(Vector3.new(stall.Position.X, gY, stall.Position.Z), dir)
+			part(market, "Counter_" .. i, cf * CFrame.new(0, 1.8, 0), Vector3.new(10, 3.6, 4.4), wood, Enum.Material.Wood)
+			part(market, "Awning_" .. i, cf * CFrame.new(0, 9.2, 0), Vector3.new(11.2, 0.5, 6.2), stall.AwningColor or Color3.fromRGB(186, 62, 54), Enum.Material.Fabric)
+		end
 	end
 end
 
@@ -585,7 +605,91 @@ local function buildProps()
 	local treeTemplate = models and models:FindFirstChild("Tree")
 	if treeTemplate then
 		local rng = Random.new(19)
+		local stoneTones = {
+			Color3.fromRGB(204, 200, 192),
+			Color3.fromRGB(186, 182, 174),
+			Color3.fromRGB(214, 210, 202),
+			Color3.fromRGB(174, 170, 162),
+		}
+
+		local function inPark(pos)
+			local pk = Town.Park
+			if not pk then return false end
+			return math.abs(pos.X - pk.Center.X) <= pk.Width / 2 and math.abs(pos.Z - pk.Center.Z) <= pk.Depth / 2
+		end
+
+		local terrainRay = RaycastParams.new()
+		terrainRay.FilterType = Enum.RaycastFilterType.Include
+		terrainRay.FilterDescendantsInstances = { terrain }
+		local function surfaceY(x, z)
+			local hit = workspace:Raycast(Vector3.new(x, 40, z), Vector3.new(0, -80, 0), terrainRay)
+			return hit and hit.Position.Y or 2.0
+		end
+
+		-- Raised 4-course staggered circular cut-stone planter bed built ABOVE the terrain surface, filled with rich dirt.
+		local function buildTreePlanter(pos, gY, radius)
+			local planter = Instance.new("Model")
+			planter.Name = "TreePlanter"
+			local blocks = 18
+			local courses = 4
+			local courseH = 0.82 -- 4 courses = ~3.3 studs tall above the stone pavement!
+			local chord = 2 * radius * math.sin(math.pi / blocks) + 0.24
+			for row = 0, courses - 1 do
+				local y = gY + (row + 0.5) * courseH - 0.1
+				local isCap = row == courses - 1
+				local r = if isCap then radius + 0.12 else radius
+				local w = if isCap then chord + 0.18 else chord
+				local depth = if isCap then 1.55 else 1.35
+				local stagger = (row % 2) * (math.pi / blocks)
+				for b = 1, blocks do
+					local ang = (b / blocks) * math.pi * 2 + stagger
+					local bx = pos.X + math.cos(ang) * r
+					local bz = pos.Z + math.sin(ang) * r
+					local cf = CFrame.lookAt(Vector3.new(bx, y, bz), Vector3.new(pos.X, y, pos.Z))
+					local blk = part(planter, "PlanterStone", cf, Vector3.new(w, courseH - 0.06, depth), stoneTones[rng:NextInteger(1, #stoneTones)], Enum.Material.Slate, row <= 1)
+					blk.CanTouch = false
+					if row > 0 then blk.CanQuery = false end
+				end
+			end
+
+			-- Raised rich dark-brown dirt bed sitting well above the stone pavement (up to gY + 2.85)
+			local dirtTop = gY + courses * courseH - 0.45
+			local dirtH = dirtTop - gY + 0.4
+			local soil = part(planter, "PlanterSoil", CFrame.new(pos.X, gY + dirtH / 2 - 0.2, pos.Z) * CFrame.Angles(0, 0, math.pi / 2), Vector3.new(dirtH, (radius - 0.45) * 2, (radius - 0.45) * 2), Color3.fromRGB(86, 56, 36), Enum.Material.Ground, true)
+			soil.Shape = Enum.PartType.Cylinder
+			soil.CanTouch = false
+
+			-- Organic mounded dark earth clods & mulch around the trunk so the soil has rich 3D dirt texture
+			for m = 1, 8 do
+				local ang = (m / 8) * math.pi * 2 + rng:NextNumber(-0.25, 0.25)
+				local dist = rng:NextNumber(1.1, radius - 1.5)
+				local clod = part(planter, "SoilMound", CFrame.new(pos.X + math.cos(ang) * dist, dirtTop - 0.1, pos.Z + math.sin(ang) * dist), Vector3.new(rng:NextNumber(2.0, 3.0), rng:NextNumber(0.6, 1.0), rng:NextNumber(2.0, 3.0)), Color3.fromRGB(72, 46, 28), Enum.Material.Ground, false)
+				clod.Shape = Enum.PartType.Ball
+				clod.CanTouch = false
+				clod.CanQuery = false
+			end
+
+			-- Small green shrub/grass tufts on top of the raised dirt
+			for t = 1, 6 do
+				local ang = (t / 6) * math.pi * 2 + rng:NextNumber(-0.3, 0.3)
+				local dist = rng:NextNumber(1.9, radius - 1.35)
+				local tuft = part(planter, "GrassTuft", CFrame.new(pos.X + math.cos(ang) * dist, dirtTop + 0.35, pos.Z + math.sin(ang) * dist), Vector3.new(rng:NextNumber(1.3, 2.0), rng:NextNumber(0.9, 1.4), rng:NextNumber(1.3, 2.0)), Town.Trees.Leaves[rng:NextInteger(1, #Town.Trees.Leaves)], Enum.Material.Grass, false)
+				tuft.Shape = Enum.PartType.Ball
+				tuft.CanTouch = false
+				tuft.CanQuery = false
+			end
+			planter.Parent = props
+			return dirtTop
+		end
+
 		for _, pos in Town.Trees.Spots do
+			local gY = surfaceY(pos.X, pos.Z)
+			local onGrass = inPark(pos)
+			local rootSurfaceY = gY
+			if not onGrass then
+				rootSurfaceY = buildTreePlanter(pos, gY, 5.4)
+			end
+
 			local tree = treeTemplate:Clone()
 			local s = rng:NextNumber(Town.Trees.Scale[1], Town.Trees.Scale[2])
 			tree:ScaleTo(tree:GetScale() * s)
@@ -604,7 +708,7 @@ local function buildProps()
 			end
 			tree:PivotTo(CFrame.new(pos) * CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), 0))
 			local box, size = tree:GetBoundingBox()
-			tree:PivotTo(tree:GetPivot() + Vector3.new(0, -(box.Position.Y - size.Y / 2) - 0.5, 0))
+			tree:PivotTo(tree:GetPivot() + Vector3.new(0, rootSurfaceY - (box.Position.Y - size.Y / 2) - 0.5, 0))
 			tree.Parent = props
 		end
 	end
